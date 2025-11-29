@@ -1,0 +1,128 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.17.2
+  name: ec2instances.compute.cloud.com
+spec:
+  group: compute.cloud.com
+  names:
+    kind: EC2instance
+    listKind: EC2instanceList
+    plural: ec2instances
+    singular: ec2instance
+  scope: Namespaced
+  versions:
+  - name: v1
+    schema:
+      openAPIV3Schema:
+        description: EC2instance is the Schema for the ec2instances API.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: EC2instanceSpec defines the desired state of EC2instance.
+            properties:
+              amiId:
+                type: string
+              associtePublicIP:
+                type: boolean
+              availabilityZone:
+                type: string
+              instanceType:
+                description: |-
+                  INSERT ADDITIONAL SPEC FIELDS - desired state of cluster
+                  Important: Run "make" to regenerate code after modifying this file
+                type: string
+              keyPair:
+                type: string
+              region:
+                type: string
+              securityGroups:
+                items:
+                  type: string
+                type: array
+              storage:
+                properties:
+                  additionalVolumes:
+                    items:
+                      properties:
+                        deviceName:
+                          type: string
+                        encrypted:
+                          type: boolean
+                        volumeSize:
+                          type: integer
+                        volumeType:
+                          type: string
+                      required:
+                      - volumeSize
+                      type: object
+                    type: array
+                  rootVolume:
+                    properties:
+                      deviceName:
+                        type: string
+                      encrypted:
+                        type: boolean
+                      volumeSize:
+                        type: integer
+                      volumeType:
+                        type: string
+                    required:
+                    - volumeSize
+                    type: object
+                type: object
+              subnet:
+                type: string
+              tags:
+                items:
+                  type: string
+                type: array
+              userData:
+                type: string
+            required:
+            - amiId
+            - instanceType
+            - region
+            type: object
+          status:
+            description: EC2instanceStatus defines the observed state of EC2instance.
+            properties:
+              instanceId:
+                type: string
+              privateDns:
+                type: string
+              privateIp:
+                type: string
+              publicDns:
+                type: string
+              publicIp:
+                type: string
+              state:
+                description: |-
+                  INSERT ADDITIONAL STATUS FIELD - define observed state of cluster
+                  Important: Run "make" to regenerate code after modifying this file
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

@@ -1,0 +1,47 @@
+apiVersion: compute.cloud.com/v1
+kind: EC2instance
+metadata:
+  labels:
+    app.kubernetes.io/name: operator
+    app.kubernetes.io/managed-by: kustomize
+    hello: world
+  name: ec2instance-sample
+spec:
+  # Required fields
+  amiId: ami-0061e2cfb716149cb  # Amazon Linux 2 AMI (update for your region)
+  instanceType: t3.micro
+  region: eu-central-1  # Update to your preferred region
+  
+  # Network configuration
+  subnet: subnet-03c7c27aa219c5492  # Update to your subnet ID
+  availabilityZone: eu-central-1c  # Optional: specify AZ (update to match your subnet)
+  securityGroups:
+    - sg-087ce8c2004509ebe  # Update to your security group ID
+  associtePublicIP: true  # Optional: assign public IP
+  
+  # SSH access
+  keyPair: kevink  # Update to your key pair name
+  
+  # Tags
+  tags:
+    - "env:dev"
+    - "team:platform"
+    - "Name:ec2instance-sample"
+  
+  # Storage configuration
+  storage:
+    rootVolume:
+      volumeSize: 20  # Size in GB
+      volumeType: gp3  # gp3, gp2, io1, etc.
+      encrypted: true  # Optional: enable encryption
+    # additionalVolumes:
+    #   - volumeSize: 100
+    #     volumeType: gp3
+    #     deviceName: /dev/sdf
+    #     encrypted: true
+  
+  # Optional: User data script
+  # userData: |
+  #   #!/bin/bash
+  #   yum update -y
+  #   echo "Instance configured"
