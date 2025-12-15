@@ -60,16 +60,31 @@ func (r *EC2instanceReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 		return ctrl.Result{}, err
 	}
 
-	// check if the deletionTimeStamp is not zero
-	// if !ec2Instance.DeletionTimestamp.IsZero(){
-	// 	l.Info("has deletion timestamp, Instance is being deleted.")
-	// 	err := deleteEc2Instance(ctx, r, ec2Instance)
-	// 	if err != nil {
-	// 		return ctrl.Result{}, err
-	// 	}
-	// 	l.Info("EC2 instance deleted successfully")
-	// 	return ctrl.Result{}, r.Delete(ctx, ec2Instance)
-	// }
+	// Check if the deletionTimestamp is not zero and instance is being deleted
+	if !ec2Instance.DeletionTimestamp.IsZero() {
+		l.Info("Instance has deletion timestamp, handling deletion", "instanceID", ec2Instance.Status.InstanceId)
+
+		// Delete the EC2 instance
+		err := deleteEc2Instance(ctx, ec2Instance)
+		if err != nil {
+			l.Error(err, "Failed to delete EC2 instance")
+			return ctrl.Result{}, err
+		}
+
+		// Remove the finalizer to allow Kubernetes to delete the resource
+		finalizerName := "ec2instance.compute.cloud.com"
+		if contains(ec2Instance.Finalizers, finalizerName) {
+			ec2Instance.Finalizers = remove(ec2Instance.Finalizers, finalizerName)
+			if err := r.Update(ctx, ec2Instance); err != nil {
+				l.Error(err, "Failed to remove finalizer")
+				return ctrl.Result{}, err
+			}
+			l.Info("Finalizer removed successfully")
+		}
+
+		l.Info("EC2 instance deletion completed successfully")
+		return ctrl.Result{}, nil
+	}
 
 	// Drift detection after checking if instance is already created
 	if ec2Instance.Status.InstanceId != "" {
@@ -158,4 +173,25 @@ func (r *EC2instanceReconciler) SetupWithManager(mgr ctrl.Manager) error {
 		For(&computev1.EC2instance{}).
 		Named("ec2instance").
 		Complete(r)
+}
+
+// contains checks if a string slice contains a specific string
+func contains(slice []string, str string) bool {
+	for _, item := range slice {
+		if item == str {
+			return true
+		}
+	}
+	return false
+}
+
+// remove removes a string from a string slice
+func remove(slice []string, str string) []string {
+	var result []string
+	for _, item := range slice {
+		if item != str {
+			result = append(result, item)
+		}
+	}
+	return result
 }
